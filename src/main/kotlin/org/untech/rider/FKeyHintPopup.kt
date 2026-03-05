@@ -10,6 +10,7 @@ import java.awt.*
 import javax.swing.BorderFactory
 import javax.swing.BoxLayout
 import javax.swing.JComponent
+import javax.swing.JTextArea
 
 /**
  * A popup window that displays F-key action hints.
@@ -20,7 +21,7 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
 
     /**
      * Shows the hint popup at a fixed position on the screen.
-     * The popup appears at the bottom-center of the screen.
+     * The popup appears at the bottom-center of the screen where the IDE is located.
      */
     fun show() {
         val content = createContent()
@@ -38,12 +39,21 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
             .setTitle(title)
             .createPopup()
 
-        // Calculate position at bottom-center of the screen
-        val screenSize = Toolkit.getDefaultToolkit().screenSize
+        // Get the active IDE frame to position on the correct screen
+        val ideFrame = com.intellij.openapi.wm.WindowManager.getInstance().mostRecentFocusedWindow
+        val screenBounds = if (ideFrame != null) {
+            ideFrame.graphicsConfiguration.bounds
+        } else {
+            // Fallback to default screen
+            val screenSize = Toolkit.getDefaultToolkit().screenSize
+            Rectangle(0, 0, screenSize.width, screenSize.height)
+        }
+        
+        // Calculate position at bottom-center of the IDE's screen
         content.size = content.preferredSize
         val popupSize = content.preferredSize
-        val x = (screenSize.width - popupSize.width) / 2
-        val y = screenSize.height - popupSize.height - 80
+        val x = screenBounds.x + (screenBounds.width - popupSize.width) / 2
+        val y = screenBounds.y + screenBounds.height - popupSize.height - 80
 
         popup?.showInScreenCoordinates(content, Point(x, y))
     }
@@ -101,17 +111,17 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
             val cellPanel = JBPanel<JBPanel<*>>()
             cellPanel.layout = BorderLayout()
             cellPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
-            cellPanel.border = JBUI.Borders.empty(4)
-            cellPanel.preferredSize = Dimension(120, 40) // Limited width per cell
+            cellPanel.border = JBUI.Borders.empty(6, 4, 6, 4)
+            cellPanel.preferredSize = Dimension(200, 80) // 200px width, 80px height
             
             // F-key label at top
             val keyLabel = JBLabel(fKey)
-            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD)
+            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD, 11f)
             keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
             keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
             
-            // Action label at bottom (wrapped)
-            val actionLabel = JBLabel("<html><div style='text-align: center; width: 110px;'>$actionName</div></html>")
+            // Action label at bottom (wrapped with word-wrap)
+            val actionLabel = JBLabel("<html><div style='text-align: center; width: 190px; word-wrap: break-word;'>$actionName</div></html>")
             actionLabel.foreground = if (actionName.isEmpty()) {
                 JBUI.CurrentTheme.Label.disabledForeground()
             } else {

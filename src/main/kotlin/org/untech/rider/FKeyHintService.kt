@@ -136,7 +136,7 @@ class FKeyHintService : Disposable {
                 val action = actionManager.getAction(actionId)
 
                 // Get the action's display name, falling back to the action ID if not available
-                val actionName = action?.templatePresentation?.text ?: actionId
+                val actionName = (action?.templatePresentation?.text ?: actionId).trim()
                 val fKeyName = "F${fKey - KeyEvent.VK_F1 + 1}"
                 actions[fKeyName] = actionName
             }
