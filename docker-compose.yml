@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # Service for building the plugin
+  plugin-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: untech-fn-hint-plugin-builder:latest
+    container_name: untech-fn-hint-builder
+    volumes:
+      # Mount the output directory to get the built plugin
+      - ./build/distributions:/output
+    command: sh -c "ls -lh /output/*.zip && echo '\n✅ Plugin built successfully!'"
+
+  # Alternative: Interactive development container
+  plugin-dev:
+    image: gradle:8.5-jdk17
+    container_name: untech-fn-hint-dev
+    working_dir: /plugin
+    volumes:
+      # Mount the entire project for development
+      - .:/plugin
+      # Cache Gradle dependencies
+      - gradle-cache:/home/gradle/.gradle
+    command: bash
+    stdin_open: true
+    tty: true
+
+volumes:
+  gradle-cache:
+
