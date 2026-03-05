@@ -96,72 +96,60 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
         )
         mainPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
 
-        // Calculate cell width based on screen size
-        val ideFrame = com.intellij.openapi.wm.WindowManager.getInstance().mostRecentFocusedWindow
-        val screenWidth = if (ideFrame != null) {
-            ideFrame.graphicsConfiguration.bounds.width
-        } else {
-            Toolkit.getDefaultToolkit().screenSize.width
-        }
-        
-        val cellWidth = screenWidth / 6
-
         // Create table with 12 columns (one per F-key)
         val tablePanel = JBPanel<JBPanel<*>>()
-        tablePanel.layout = GridLayout(2, 12, 5, 5)
+        tablePanel.layout = GridLayout(2, 12, 5, 5) // 2 rows, 12 columns, 5px gaps
         tablePanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
         tablePanel.alignmentX = Component.LEFT_ALIGNMENT
 
+        // Fill table with F1-F12 data
         for (i in 1..12) {
             val fKey = "F$i"
             val actionName = actions[fKey] ?: ""
-            tablePanel.add(createCell(fKey, actionName, cellWidth, 80))
+            
+            // Create cell panel
+            val cellPanel = JBPanel<JBPanel<*>>()
+            cellPanel.layout = BorderLayout()
+            cellPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
+            cellPanel.border = JBUI.Borders.empty(6, 4, 6, 4)
+            cellPanel.preferredSize = Dimension(200, 80) // 200px width, 80px height
+            
+            // F-key label at top
+            val keyLabel = JBLabel(fKey)
+            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD, keyLabel.font.size + 1.0f)
+            keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
+            keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
+            
+            // Action label at bottom using JTextArea for word wrapping
+            val actionTextArea = JTextArea(actionName)
+            actionTextArea.isEditable = false
+            actionTextArea.isFocusable = false
+            actionTextArea.background = JBUI.CurrentTheme.Popup.BACKGROUND
+            actionTextArea.foreground = if (actionName.isEmpty()) {
+                JBUI.CurrentTheme.Label.disabledForeground()
+            } else {
+                JBUI.CurrentTheme.Label.foreground()
+            }
+            actionTextArea.horizontalAlignment = javax.swing.SwingConstants.CENTER
+            actionTextArea.lineWrap = true
+            actionTextArea.wrapStyleWord = true
+            actionTextArea.border = null
+            
+            // Wrap in a panel for center alignment
+            val textPanel = JBPanel<JBPanel<*>>()
+            textPanel.layout = BoxLayout(textPanel, BoxLayout.Y_AXIS)
+            textPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
+            textPanel.border = null
+            textPanel.add(actionTextArea)
+            
+            cellPanel.add(keyLabel, BorderLayout.NORTH)
+            cellPanel.add(textPanel, BorderLayout.CENTER)
+            
+            tablePanel.add(cellPanel)
         }
 
         mainPanel.add(tablePanel)
         return mainPanel
-    }
-
-    /**
-     * Creates a single cell for the table layout
-     */
-    private fun createCell(fKey: String, actionName: String, width: Int, height: Int): JComponent {
-        val cellPanel = JBPanel<JBPanel<*>>()
-        cellPanel.layout = BorderLayout()
-        cellPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
-        cellPanel.border = JBUI.Borders.empty(6, 4, 6, 4)
-        cellPanel.preferredSize = Dimension(width, height)
-        
-        val keyLabel = JBLabel(fKey)
-        keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD, 11f)
-        keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
-        keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
-        
-        val actionTextArea = JTextArea(actionName)
-        actionTextArea.isEditable = false
-        actionTextArea.isFocusable = false
-        actionTextArea.background = JBUI.CurrentTheme.Popup.BACKGROUND
-        actionTextArea.foreground = if (actionName.isEmpty()) {
-            JBUI.CurrentTheme.Label.disabledForeground()
-        } else {
-            JBUI.CurrentTheme.Label.foreground()
-        }
-        actionTextArea.font = keyLabel.font.deriveFont(9.5f)
-        actionTextArea.lineWrap = true
-        actionTextArea.wrapStyleWord = true
-        actionTextArea.border = null
-        
-        val textPanel = JBPanel<JBPanel<*>>()
-        textPanel.layout = BoxLayout(textPanel, BoxLayout.Y_AXIS)
-        textPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
-        textPanel.border = null
-        actionTextArea.alignmentX = Component.CENTER_ALIGNMENT
-        textPanel.add(actionTextArea)
-        
-        cellPanel.add(keyLabel, BorderLayout.NORTH)
-        cellPanel.add(textPanel, BorderLayout.CENTER)
-        
-        return cellPanel
     }
 
     /**
