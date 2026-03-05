@@ -116,22 +116,34 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
             
             // F-key label at top
             val keyLabel = JBLabel(fKey)
-            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD, 11f)
+            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD, keyLabel.font.size + 1.0f)
             keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
             keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
             
-            // Action label at bottom (wrapped with word-wrap)
-            val actionLabel = JBLabel("<html><div style='text-align: center; width: 190px; word-wrap: break-word;'>$actionName</div></html>")
-            actionLabel.foreground = if (actionName.isEmpty()) {
+            // Action label at bottom using JTextArea for word wrapping
+            val actionTextArea = JTextArea(actionName)
+            actionTextArea.isEditable = false
+            actionTextArea.isFocusable = false
+            actionTextArea.background = JBUI.CurrentTheme.Popup.BACKGROUND
+            actionTextArea.foreground = if (actionName.isEmpty()) {
                 JBUI.CurrentTheme.Label.disabledForeground()
             } else {
                 JBUI.CurrentTheme.Label.foreground()
             }
-            actionLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
-            actionLabel.font = actionLabel.font.deriveFont(actionLabel.font.size - 1.0f)
+            actionTextArea.horizontalAlignment = javax.swing.SwingConstants.CENTER
+            actionTextArea.lineWrap = true
+            actionTextArea.wrapStyleWord = true
+            actionTextArea.border = null
+            
+            // Wrap in a panel for center alignment
+            val textPanel = JBPanel<JBPanel<*>>()
+            textPanel.layout = BoxLayout(textPanel, BoxLayout.Y_AXIS)
+            textPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
+            textPanel.border = null
+            textPanel.add(actionTextArea)
             
             cellPanel.add(keyLabel, BorderLayout.NORTH)
-            cellPanel.add(actionLabel, BorderLayout.CENTER)
+            cellPanel.add(textPanel, BorderLayout.CENTER)
             
             tablePanel.add(cellPanel)
         }
