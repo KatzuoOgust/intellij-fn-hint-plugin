@@ -20,7 +20,7 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
 
     /**
      * Shows the hint popup at a fixed position on the screen.
-     * The popup appears in the bottom-right corner of the screen.
+     * The popup appears at the bottom-center of the screen.
      */
     fun show() {
         val content = createContent()
@@ -38,13 +38,14 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
             .setTitle(title)
             .createPopup()
 
-        // Position the popup at the bottom center of the screen
+        // Calculate position at bottom-center of the screen
         val screenSize = Toolkit.getDefaultToolkit().screenSize
+        content.size = content.preferredSize
         val popupSize = content.preferredSize
         val x = (screenSize.width - popupSize.width) / 2
-        val y = screenSize.height - popupSize.height - 50
+        val y = screenSize.height - popupSize.height - 80
 
-        popup?.show(RelativePoint(Point(x, y)))
+        popup?.showInScreenCoordinates(content, Point(x, y))
     }
 
     /**
