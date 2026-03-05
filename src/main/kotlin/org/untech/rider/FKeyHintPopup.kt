@@ -8,6 +8,8 @@ import com.intellij.ui.components.JBPanel
 import com.intellij.util.ui.JBUI
 import java.awt.*
 import javax.swing.BorderFactory
+import javax.swing.BoxLayout
+import javax.swing.JComponent
 
 /**
  * A popup window that displays F-key action hints.
