@@ -16,7 +16,6 @@ repositories {
 dependencies {
     intellijPlatform {
         rider("2025.3")
-        bundledPlugin("com.intellij.java")
         instrumentationTools()
     }
 }
