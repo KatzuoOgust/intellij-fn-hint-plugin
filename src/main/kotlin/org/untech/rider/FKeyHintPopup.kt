@@ -83,7 +83,7 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
 
     /**
      * Creates the visual content of the popup.
-     * Displays F-key names and their corresponding actions in a table layout with 12 columns.
+     * Displays F-key names and their corresponding actions in a table layout with 2 columns and 12 rows.
      *
      * @return The JComponent containing the formatted hint content
      */
@@ -105,65 +105,49 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
             Rectangle(0, 0, screenSize.width, screenSize.height)
         }
         
-        // Calculate cell width: screen width / 6, minimum 200px
-        val calculatedCellWidth = (screenBounds.width - 200) / 6
-        val cellWidth = maxOf(calculatedCellWidth, 200)
-        val cellHeight = 80
-
-        var rows = if (calculatedCellWidth > 240) { 2 } else { 4 }
-
-        // Create table with 12 columns (one per F-key)
+        // Calculate popup width: 80% of screen width, max 800px
+        val popupWidth = minOf((screenBounds.width * 0.8).toInt(), 800)
+        
+        // Create table with 2 columns (F-key | Action) and 12 rows
         val tablePanel = JBPanel<JBPanel<*>>()
-        tablePanel.layout = GridLayout(rows, 12, 5, 5) // 2 rows, 12 columns, 5px gaps
+        tablePanel.layout = GridLayout(12, 2, 5, 5) // 12 rows, 2 columns, 5px gaps
         tablePanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
         tablePanel.alignmentX = Component.LEFT_ALIGNMENT
+        tablePanel.preferredSize = Dimension(popupWidth, 12 * 30 + 11 * 5) // 12 rows × 30px height + gaps
 
         // Fill table with F1-F12 data
         for (i in 1..12) {
             val fKey = "F$i"
             val actionName = actions[fKey] ?: ""
             
-            val cellPanel = createCell(fKey, actionName, cellWidth, cellHeight)
+            // First column: F-key label
+            val keyLabel = JBLabel(fKey)
+            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD, 10f)
+            keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
+            keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
+            keyLabel.border = JBUI.Borders.empty(6, 4, 6, 4)
             
-            tablePanel.add(cellPanel)
+            // Second column: Action name
+            val actionTextArea = JTextArea(actionName)
+            actionTextArea.isEditable = false
+            actionTextArea.isFocusable = false
+            actionTextArea.background = JBUI.CurrentTheme.Popup.BACKGROUND
+            actionTextArea.foreground = if (actionName.isEmpty()) {
+                JBUI.CurrentTheme.Label.disabledForeground()
+            } else {
+                JBUI.CurrentTheme.Label.foreground()
+            }
+            actionTextArea.font = actionTextArea.font.deriveFont(9f)
+            actionTextArea.lineWrap = true
+            actionTextArea.wrapStyleWord = true
+            actionTextArea.border = JBUI.Borders.empty(6, 4, 6, 4)
+            
+            tablePanel.add(keyLabel)
+            tablePanel.add(actionTextArea)
         }
 
         mainPanel.add(tablePanel)
         return mainPanel
-    }
-
-    private fun createCell(fKey: String, actionName: String, width: Int, height: Int): JComponent {
-        // Create vertical layout with F-key label in top cell and action name in bottom cell
-        val cellPanel = JBPanel<JBPanel<*>>()
-        cellPanel.layout = BorderLayout()
-        cellPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
-        cellPanel.border = JBUI.Borders.empty(6, 4, 6, 4)
-        cellPanel.preferredSize = Dimension(width, height)
-        
-        // Top cell: Bold F-key label
-        val keyLabel = JBLabel(fKey)
-        keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD)
-        keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
-        keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
-        
-        // Bottom cell: Action name using JTextArea for word wrapping
-        val actionTextArea = JTextArea(actionName)
-        actionTextArea.isEditable = false
-        actionTextArea.isFocusable = false
-        actionTextArea.background = JBUI.CurrentTheme.Popup.BACKGROUND
-        actionTextArea.foreground = if (actionName.isEmpty()) {
-            JBUI.CurrentTheme.Label.disabledForeground()
-        } else {
-            JBUI.CurrentTheme.Label.foreground()
-        }
-        actionTextArea.lineWrap = true
-        actionTextArea.wrapStyleWord = true
-        actionTextArea.border = null
-        
-        cellPanel.add(keyLabel, BorderLayout.NORTH)
-        cellPanel.add(actionTextArea, BorderLayout.CENTER)
-
-        return cellPanel
     }
 
     /**
