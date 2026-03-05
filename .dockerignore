@@ -1,0 +1,37 @@
+# Ignore build artifacts
+build/
+.gradle/
+out/
+
+# Ignore IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Ignore Git
+.git/
+.gitignore
+
+# Ignore documentation (not needed for build)
+README.md
+QUICKSTART.md
+DOCKER-BUILD.md
+
+# Ignore Docker files (prevent recursion)
+Dockerfile
+Dockerfile.simple
+docker-compose.yml
+.dockerignore
+
+# Ignore scripts
+docker-build.sh
+Makefile
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore logs
+*.log
+
