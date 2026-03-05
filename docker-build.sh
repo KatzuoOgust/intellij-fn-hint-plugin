@@ -17,16 +17,21 @@ mkdir -p "$OUTPUT_DIR"
 echo "🧹 Removing old Docker image (if exists)..."
 docker rmi untech-fn-hint-plugin-builder 2>/dev/null || true
 
-# Build the Docker image with no cache
+# Build the Docker image with no cache and DNS entries
 echo "📦 Building Docker image (no cache)..."
-docker build --no-cache -t untech-fn-hint-plugin-builder "$SCRIPT_DIR"
+docker build --no-cache \
+  --network host \
+  -t untech-fn-hint-plugin-builder "$SCRIPT_DIR"
 
 # Run the container and extract the built plugin
 echo ""
-echo "🔨 Building plugin..."
+echo "🔨 Extracting plugin from container..."
 docker run --rm \
-  -v "$OUTPUT_DIR:/output" \
-  untech-fn-hint-plugin-builder
+  --dns 8.8.8.8 \
+  --dns 8.8.4.4 \
+  --entrypoint sh \
+  -v "$OUTPUT_DIR:/host-output" \
+  untech-fn-hint-plugin-builder -c "cp /output/*.zip /host-output/ && ls -lh /host-output/*.zip"
 
 echo ""
 echo "✅ Build complete!"

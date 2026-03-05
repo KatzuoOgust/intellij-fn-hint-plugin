@@ -8,15 +8,12 @@ import com.intellij.ui.components.JBPanel
 import com.intellij.util.ui.JBUI
 import java.awt.*
 import javax.swing.BorderFactory
-import javax.swing.Box
-import javax.swing.BoxLayout
-import javax.swing.JComponent
 
 /**
  * A popup window that displays F-key action hints.
  * Shows which actions are mapped to F1-F12 keys with the current modifier combination.
  */
-class FKeyHintPopup(private val actions: Map<String, String>) {
+class FKeyHintPopup(private val actions: Map<String, String>, private val modifiers: Int) {
     private var popup: JBPopup? = null
 
     /**
@@ -25,6 +22,7 @@ class FKeyHintPopup(private val actions: Map<String, String>) {
      */
     fun show() {
         val content = createContent()
+        val title = buildTitle()
 
         popup = JBPopupFactory.getInstance()
             .createComponentPopupBuilder(content, null)
@@ -35,21 +33,44 @@ class FKeyHintPopup(private val actions: Map<String, String>) {
             .setCancelOnClickOutside(false)
             .setCancelOnOtherWindowOpen(false)
             .setCancelKeyEnabled(false)
-            .setTitle("F-Key Shortcuts")
+            .setTitle(title)
             .createPopup()
 
-        // Position the popup in the bottom-right area of the screen
+        // Position the popup at the bottom center of the screen
         val screenSize = Toolkit.getDefaultToolkit().screenSize
         val popupSize = content.preferredSize
-        val x = screenSize.width - popupSize.width - 50
-        val y = screenSize.height - popupSize.height - 100
+        val x = (screenSize.width - popupSize.width) / 2
+        val y = screenSize.height - popupSize.height - 50
 
         popup?.show(RelativePoint(Point(x, y)))
     }
 
     /**
+     * Builds the title showing pressed modifiers
+     */
+    private fun buildTitle(): String {
+        val parts = mutableListOf<String>()
+        
+        if ((modifiers and java.awt.event.KeyEvent.CTRL_DOWN_MASK) != 0) {
+            parts.add("Ctrl")
+        }
+        if ((modifiers and java.awt.event.KeyEvent.ALT_DOWN_MASK) != 0) {
+            parts.add("Alt")
+        }
+        if ((modifiers and java.awt.event.KeyEvent.SHIFT_DOWN_MASK) != 0) {
+            parts.add("Shift")
+        }
+        
+        return if (parts.isEmpty()) {
+            "F-Key Shortcuts"
+        } else {
+            "${parts.joinToString("+")} + F-Keys"
+        }
+    }
+
+    /**
      * Creates the visual content of the popup.
-     * Displays F-key names and their corresponding actions in a grid layout.
+     * Displays F-key names and their corresponding actions in a table layout with 12 columns.
      *
      * @return The JComponent containing the formatted hint content
      */
@@ -57,44 +78,52 @@ class FKeyHintPopup(private val actions: Map<String, String>) {
         val mainPanel = JBPanel<JBPanel<*>>()
         mainPanel.layout = BoxLayout(mainPanel, BoxLayout.Y_AXIS)
         mainPanel.border = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(JBUI.CurrentTheme.Popup.borderColor(), 1),
+            BorderFactory.createLineBorder(JBUI.CurrentTheme.Popup.borderColor(true), 1),
             JBUI.Borders.empty(12)
         )
         mainPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
 
-        // Sort actions by F-key number for consistent display
-        val sortedActions = actions.entries.sortedBy { entry ->
-            entry.key.substring(1).toIntOrNull() ?: 0
-        }
+        // Create table with 12 columns (one per F-key)
+        val tablePanel = JBPanel<JBPanel<*>>()
+        tablePanel.layout = GridLayout(2, 12, 5, 5) // 2 rows, 12 columns, 5px gaps
+        tablePanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
+        tablePanel.alignmentX = Component.LEFT_ALIGNMENT
 
-        // Create a row for each F-key action
-        for ((key, actionName) in sortedActions) {
-            val rowPanel = JBPanel<JBPanel<*>>()
-            rowPanel.layout = BoxLayout(rowPanel, BoxLayout.X_AXIS)
-            rowPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
-            rowPanel.alignmentX = Component.LEFT_ALIGNMENT
-
-            // F-key label (e.g., "F1:")
-            val keyLabel = JBLabel("<html><b>$key:</b></html>")
+        // Fill table with F1-F12 data
+        for (i in 1..12) {
+            val fKey = "F$i"
+            val actionName = actions[fKey] ?: ""
+            
+            // Create cell panel
+            val cellPanel = JBPanel<JBPanel<*>>()
+            cellPanel.layout = BorderLayout()
+            cellPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
+            cellPanel.border = JBUI.Borders.empty(4)
+            cellPanel.preferredSize = Dimension(120, 40) // Limited width per cell
+            
+            // F-key label at top
+            val keyLabel = JBLabel(fKey)
+            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD)
             keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
-
-            // Action name label
-            val actionLabel = JBLabel(actionName)
-            actionLabel.foreground = JBUI.CurrentTheme.Label.foreground()
-
-            rowPanel.add(keyLabel)
-            rowPanel.add(Box.createHorizontalStrut(10))
-            rowPanel.add(actionLabel)
-            rowPanel.add(Box.createHorizontalGlue())
-
-            mainPanel.add(rowPanel)
-
-            // Add spacing between rows
-            if (sortedActions.indexOf(key to actionName) < sortedActions.size - 1) {
-                mainPanel.add(Box.createVerticalStrut(5))
+            keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
+            
+            // Action label at bottom (wrapped)
+            val actionLabel = JBLabel("<html><div style='text-align: center; width: 110px;'>$actionName</div></html>")
+            actionLabel.foreground = if (actionName.isEmpty()) {
+                JBUI.CurrentTheme.Label.disabledForeground()
+            } else {
+                JBUI.CurrentTheme.Label.foreground()
             }
+            actionLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
+            actionLabel.font = actionLabel.font.deriveFont(actionLabel.font.size - 1.0f)
+            
+            cellPanel.add(keyLabel, BorderLayout.NORTH)
+            cellPanel.add(actionLabel, BorderLayout.CENTER)
+            
+            tablePanel.add(cellPanel)
         }
 
+        mainPanel.add(tablePanel)
         return mainPanel
     }
 

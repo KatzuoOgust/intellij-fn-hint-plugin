@@ -94,7 +94,7 @@ class FKeyHintService : Disposable {
 
         ApplicationManager.getApplication().invokeLater {
             popup?.dispose()
-            popup = FKeyHintPopup(actions)
+            popup = FKeyHintPopup(actions, modifiers)
             popup?.show()
         }
     }

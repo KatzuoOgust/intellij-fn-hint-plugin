@@ -1,12 +1,24 @@
 # Multi-stage Dockerfile for building Untech F-Key Hint Plugin
 # Stage 1: Build the plugin
-FROM gradle:8.5-jdk17 AS builder
+FROM gradle:9.4-jdk17 AS builder
 
 # Set working directory
 WORKDIR /plugin
 
 # Configure Gradle to use public DNS for better repository access
 ENV GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2048m"
+
+# Test internet connectivity
+RUN echo "=== Testing internet connectivity ===" && \
+    echo "DNS configuration:" && cat /etc/resolv.conf && \
+    echo "" && \
+    echo "Testing DNS resolution..." && \
+    nslookup google.com || true && \
+    echo "" && \
+    echo "Testing connectivity..." && \
+    curl -sS -I https://www.google.com > /dev/null 2>&1 && \
+    echo "✅ Internet is working" || \
+    echo "⚠️ Internet check failed, but continuing..."
 
 # Copy Gradle wrapper and configuration files
 COPY gradlew ./
@@ -26,7 +38,13 @@ COPY src ./src
 
 # Build the plugin
 RUN echo "=== Building plugin ===" && \
-    gradle clean buildPlugin --no-daemon --stacktrace
+    gradle clean buildPlugin --no-daemon --stacktrace && \
+    echo "" && \
+    echo "=== Build output ===" && \
+    ls -lah /plugin/build/ && \
+    echo "" && \
+    echo "=== Distributions directory ===" && \
+    ls -lah /plugin/build/distributions/ || echo "No distributions directory found"
 
 # Stage 2: Create a minimal image with just the built artifact
 FROM alpine:latest
