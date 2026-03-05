@@ -96,6 +96,20 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
         )
         mainPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
 
+        // Get screen dimensions for responsive sizing
+        val ideFrame = com.intellij.openapi.wm.WindowManager.getInstance().mostRecentFocusedWindow
+        val screenBounds = if (ideFrame != null) {
+            ideFrame.graphicsConfiguration.bounds
+        } else {
+            val screenSize = Toolkit.getDefaultToolkit().screenSize
+            Rectangle(0, 0, screenSize.width, screenSize.height)
+        }
+        
+        // Calculate cell width: screen width / 6, minimum 200px
+        val calculatedCellWidth = screenBounds.width / 6
+        val cellWidth = maxOf(calculatedCellWidth, 200)
+        val cellHeight = 80
+
         // Create table with 12 columns (one per F-key)
         val tablePanel = JBPanel<JBPanel<*>>()
         tablePanel.layout = GridLayout(2, 12, 5, 5) // 2 rows, 12 columns, 5px gaps
@@ -107,7 +121,7 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
             val fKey = "F$i"
             val actionName = actions[fKey] ?: ""
             
-            var cellPanel = createCell(fKey, actionName, 240, 80)
+            val cellPanel = createCell(fKey, actionName, cellWidth, cellHeight)
             
             tablePanel.add(cellPanel)
         }
@@ -117,13 +131,19 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
     }
 
     private fun createCell(fKey: String, actionName: String, width: Int, height: Int): JComponent {
-        // F-key label at top
-        val keyLabel = JBLabel(fKey)
-        keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD, keyLabel.font.size + 1.0f)
-        keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
-        keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
+        // Create horizontal label with "**F1** - Action Name" layout
+        val cellPanel = JBPanel<JBPanel<*>>()
+        cellPanel.layout = BoxLayout(cellPanel, BoxLayout.X_AXIS)
+        cellPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
+        cellPanel.border = JBUI.Borders.empty(6, 4, 6, 4)
+        cellPanel.preferredSize = Dimension(width, height)
         
-        // Action label at bottom using JTextArea for word wrapping
+        // Bold F-key label
+        val keyLabel = JBLabel(fKey)
+        keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD)
+        keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
+        
+        // Action name using JTextArea for word wrapping
         val actionTextArea = JTextArea(actionName)
         actionTextArea.isEditable = false
         actionTextArea.isFocusable = false
@@ -133,27 +153,12 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
         } else {
             JBUI.CurrentTheme.Label.foreground()
         }
-        actionTextArea.font = actionTextArea.font.deriveFont(actionTextArea.font.size - 1.0f)
         actionTextArea.lineWrap = true
         actionTextArea.wrapStyleWord = true
         actionTextArea.border = null
         
-        // Wrap in a panel for center alignment
-        val textPanel = JBPanel<JBPanel<*>>()
-        textPanel.layout = BoxLayout(textPanel, BoxLayout.Y_AXIS)
-        textPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
-        textPanel.border = null
-        textPanel.add(actionTextArea)
-        
-        // Create cell panel
-        val cellPanel = JBPanel<JBPanel<*>>()
-        cellPanel.layout = BorderLayout()
-        cellPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
-        cellPanel.border = JBUI.Borders.empty(6, 4, 6, 4)
-        cellPanel.preferredSize = Dimension(width, height)
-
-        cellPanel.add(keyLabel, BorderLayout.NORTH)
-        cellPanel.add(textPanel, BorderLayout.CENTER)
+        cellPanel.add(keyLabel)
+        cellPanel.add(actionTextArea)
 
         return cellPanel
     }
