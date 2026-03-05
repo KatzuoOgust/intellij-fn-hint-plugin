@@ -13,7 +13,7 @@
       <li>Release the modifier keys to hide the tooltip</li>
     </ul>
 
-    This helps you discover and remember keyboard shortcuts for F-keys in Rider.
+    This helps you discover and remember keyboard shortcuts for F-keys in all JetBrains IDEs.
     ]]></description>
 
     <change-notes><![CDATA[
@@ -21,11 +21,23 @@
     <ul>
       <li>Initial release</li>
       <li>Shows F-key action hints when modifier keys are pressed</li>
+      <li>Compatible with IntelliJ IDEA, PyCharm, RustRover, Rider, and other JetBrains IDEs</li>
     </ul>
     ]]></change-notes>
 
     <depends>com.intellij.modules.platform</depends>
-    <depends>com.intellij.modules.rider</depends>
+
+    <!-- Product descriptors for compatibility with multiple IDEs -->
+    <product-descriptor code="PY" release-date="20250301" release-version="20253"/>  <!-- PyCharm -->
+    <product-descriptor code="PC" release-date="20250301" release-version="20253"/>  <!-- PyCharm Community -->
+    <product-descriptor code="IU" release-date="20250301" release-version="20253"/>  <!-- IntelliJ IDEA Ultimate -->
+    <product-descriptor code="IC" release-date="20250301" release-version="20253"/>  <!-- IntelliJ IDEA Community -->
+    <product-descriptor code="RD" release-date="20250301" release-version="20253"/>  <!-- Rider -->
+    <product-descriptor code="RR" release-date="20250301" release-version="20253"/>  <!-- RustRover -->
+    <product-descriptor code="WS" release-date="20250301" release-version="20253"/>  <!-- WebStorm -->
+    <product-descriptor code="GO" release-date="20250301" release-version="20253"/>  <!-- GoLand -->
+    <product-descriptor code="PS" release-date="20250301" release-version="20253"/>  <!-- PhpStorm -->
+    <product-descriptor code="CL" release-date="20250301" release-version="20253"/>  <!-- CLion -->
 
     <extensions defaultExtensionNs="com.intellij">
         <applicationService serviceImplementation="org.untech.rider.FKeyHintService"/>
