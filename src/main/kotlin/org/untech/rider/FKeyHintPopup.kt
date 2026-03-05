@@ -107,25 +107,33 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
         
         // Calculate popup width: 80% of screen width, max 800px
         val popupWidth = minOf((screenBounds.width * 0.8).toInt(), 800)
+        val fKeyColumnWidth = 50 // Fixed width for F-key column
         
-        // Create table with 2 columns (F-key | Action) and 12 rows
+        // Create container for all rows
         val tablePanel = JBPanel<JBPanel<*>>()
-        tablePanel.layout = GridLayout(12, 2, 5, 5) // 12 rows, 2 columns, 5px gaps
+        tablePanel.layout = BoxLayout(tablePanel, BoxLayout.Y_AXIS)
         tablePanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
         tablePanel.alignmentX = Component.LEFT_ALIGNMENT
-        tablePanel.preferredSize = Dimension(popupWidth, 12 * 30 + 11 * 5) // 12 rows × 30px height + gaps
 
         // Fill table with F1-F12 data
         for (i in 1..12) {
             val fKey = "F$i"
             val actionName = actions[fKey] ?: ""
             
-            // First column: F-key label
+            // Create row panel
+            val rowPanel = JBPanel<JBPanel<*>>()
+            rowPanel.layout = BorderLayout(5, 0)
+            rowPanel.background = JBUI.CurrentTheme.Popup.BACKGROUND
+            rowPanel.preferredSize = Dimension(popupWidth, 30)
+            rowPanel.maximumSize = Dimension(Int.MAX_VALUE, 30)
+            
+            // First column: F-key label with fixed width
             val keyLabel = JBLabel(fKey)
-            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD, 10f)
+            keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD)
             keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
             keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
             keyLabel.border = JBUI.Borders.empty(6, 4, 6, 4)
+            keyLabel.preferredSize = Dimension(fKeyColumnWidth, 30)
             
             // Second column: Action name
             val actionTextArea = JTextArea(actionName)
@@ -137,13 +145,14 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
             } else {
                 JBUI.CurrentTheme.Label.foreground()
             }
-            actionTextArea.font = actionTextArea.font.deriveFont(9f)
             actionTextArea.lineWrap = true
             actionTextArea.wrapStyleWord = true
             actionTextArea.border = JBUI.Borders.empty(6, 4, 6, 4)
             
-            tablePanel.add(keyLabel)
-            tablePanel.add(actionTextArea)
+            rowPanel.add(keyLabel, BorderLayout.WEST)
+            rowPanel.add(actionTextArea, BorderLayout.CENTER)
+            
+            tablePanel.add(rowPanel)
         }
 
         mainPanel.add(tablePanel)
