@@ -13,13 +13,13 @@ OUTPUT_DIR="$SCRIPT_DIR/build/distributions"
 # Create output directory if it doesn't exist
 mkdir -p "$OUTPUT_DIR"
 
-# Remove old Docker image to avoid cache issues
-echo "🧹 Removing old Docker image (if exists)..."
+# Remove old Docker artifacts to avoid cache and disk space issues
+echo "🧹 Cleaning up Docker artifacts..."
 docker rmi intellij-fn-hint-plugin-builder 2>/dev/null || true
 
 # Build the Docker image with no cache and DNS entries
 echo "📦 Building Docker image (no cache)..."
-docker build --no-cache \
+docker build \
   --network host \
   -t intellij-fn-hint-plugin-builder "$SCRIPT_DIR"
 
