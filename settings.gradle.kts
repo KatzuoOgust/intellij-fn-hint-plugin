@@ -1,4 +1,4 @@
-rootProject.name = "untech-fn-hint-plugin"
+rootProject.name = "intellij-fn-hint-plugin"
 
 pluginManagement {
     repositories {

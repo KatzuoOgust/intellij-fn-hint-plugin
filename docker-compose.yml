@@ -7,7 +7,7 @@ services:
       context: .
       dockerfile: Dockerfile
       network: host
-    image: untech-fn-hint-plugin-builder:latest
+    image: intellij-fn-hint-plugin-builder:latest
     container_name: untech-fn-hint-builder
     dns:
       - 8.8.8.8
