@@ -132,31 +132,35 @@ class FKeyHintPopup(private val actions: Map<String, String>, private val modifi
             keyLabel.font = keyLabel.font.deriveFont(java.awt.Font.BOLD)
             keyLabel.foreground = JBUI.CurrentTheme.Label.foreground()
             keyLabel.horizontalAlignment = javax.swing.SwingConstants.CENTER
+            keyLabel.verticalAlignment = javax.swing.SwingConstants.TOP
             keyLabel.border = JBUI.Borders.empty(6, 4, 6, 4)
             keyLabel.preferredSize = Dimension(fKeyColumnWidth, 30)
             
-            // Second column: Action name
-            val actionTextArea = JTextArea(actionName)
-            actionTextArea.isEditable = false
-            actionTextArea.isFocusable = false
-            actionTextArea.background = JBUI.CurrentTheme.Popup.BACKGROUND
-            actionTextArea.foreground = if (actionName.isEmpty()) {
+            // Second column: Action name using JLabel for single line
+            val displayName = splitPascalCase(actionName)
+            val actionLabel = JBLabel(displayName)
+            actionLabel.foreground = if (actionName.isEmpty()) {
                 JBUI.CurrentTheme.Label.disabledForeground()
             } else {
                 JBUI.CurrentTheme.Label.foreground()
             }
-            actionTextArea.lineWrap = true
-            actionTextArea.wrapStyleWord = true
-            actionTextArea.border = JBUI.Borders.empty(6, 4, 6, 4)
+            actionLabel.verticalAlignment = javax.swing.SwingConstants.TOP
+            actionLabel.border = JBUI.Borders.empty(6, 4, 6, 4)
             
             rowPanel.add(keyLabel, BorderLayout.WEST)
-            rowPanel.add(actionTextArea, BorderLayout.CENTER)
+            rowPanel.add(actionLabel, BorderLayout.CENTER)
             
             tablePanel.add(rowPanel)
         }
 
         mainPanel.add(tablePanel)
         return mainPanel
+    }
+
+    private fun splitPascalCase(text: String): String {
+        if (text.isEmpty()) return text
+        return text.replace(Regex("([a-z])([A-Z])"), "$1 $2")
+                   .replace(Regex("([A-Z]+)([A-Z][a-z])"), "$1 $2")
     }
 
     /**
