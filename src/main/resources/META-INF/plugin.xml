@@ -1,5 +1,5 @@
 <idea-plugin>
-    <id>org.untech.untech-fn-hint-plugin</id>
+    <id>org.untech.intellij-fn-hint-plugin</id>
     <name>F-Key Action Hints</name>
     <vendor email="support@untech.org" url="https://untech.org">Untech</vendor>
 
