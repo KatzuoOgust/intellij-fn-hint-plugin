@@ -8,19 +8,10 @@ services:
       dockerfile: Dockerfile
       network: host
     image: intellij-fn-hint-plugin-builder:latest
-    container_name: untech-fn-hint-builder
+    container_name: intellij-fn-hint-builder
     dns:
       - 8.8.8.8
       - 8.8.4.4
-    extra_hosts:
-      - "google.com:142.250.185.78"
-      - "www.google.com:142.250.185.78"
-      - "repo1.maven.org:151.101.2.209"
-      - "repo.maven.apache.org:151.101.2.209"
-      - "plugins.gradle.org:104.18.184.18"
-      - "services.gradle.org:104.18.185.18"
-      - "plugins.jetbrains.com:185.199.108.133"
-      - "cache-redirector.jetbrains.com:185.199.109.133"
     volumes:
       # Mount the output directory to get the built plugin
       - ./build/distributions:/output
@@ -29,17 +20,8 @@ services:
   # Alternative: Interactive development container
   plugin-dev:
     image: gradle:8.5-jdk17
-    container_name: untech-fn-hint-dev
+    container_name: intellij-fn-hint-dev
     working_dir: /plugin
-    extra_hosts:
-      - "google.com:142.250.185.78"
-      - "www.google.com:142.250.185.78"
-      - "repo1.maven.org:151.101.2.209"
-      - "repo.maven.apache.org:151.101.2.209"
-      - "plugins.gradle.org:104.18.184.18"
-      - "services.gradle.org:104.18.185.18"
-      - "plugins.jetbrains.com:185.199.108.133"
-      - "cache-redirector.jetbrains.com:185.199.109.133"
     volumes:
       # Mount the entire project for development
       - .:/plugin
