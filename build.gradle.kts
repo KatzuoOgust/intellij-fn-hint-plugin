@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.11.0"
 }
 
-group = "org.untech"
+group = "com.github.katzuoogust"
 version = "1.0.0"
 
 repositories {

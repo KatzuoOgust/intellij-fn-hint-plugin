@@ -1,9 +1,9 @@
 #!/bin/sh
-# Build script for Untech F-Key Hint Plugin using Docker
+# Build script for F-Key Hint Plugin using Docker
 
 set -e
 
-echo "🚀 Building Untech F-Key Hint Plugin with Docker..."
+echo "🚀 Building F-Key Hint Plugin with Docker..."
 echo ""
 
 # Get the directory where this script is located

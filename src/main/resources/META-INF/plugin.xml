@@ -1,7 +1,7 @@
 <idea-plugin>
-    <id>org.untech.intellij-fn-hint-plugin</id>
+    <id>com.github.katzuoogust.intellij-fn-hint-plugin</id>
     <name>F-Key Action Hints</name>
-    <vendor email="support@untech.org" url="https://untech.org">Untech</vendor>
+    <vendor email="katzuoogust@github.com" url="https://github.com/katzuoogust">katzuoogust</vendor>
 
     <description><![CDATA[
     Shows a helpful tooltip with action names for F1-F12 keys when you press modifier keys (Ctrl, Alt, Shift or their combinations).
@@ -28,11 +28,11 @@
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceImplementation="org.untech.rider.FKeyHintService"/>
+        <applicationService serviceImplementation="com.github.katzuoogust.rider.FKeyHintService"/>
     </extensions>
 
     <applicationListeners>
-        <listener class="org.untech.rider.FKeyHintApplicationListener"
+        <listener class="com.github.katzuoogust.rider.FKeyHintApplicationListener"
                   topic="com.intellij.openapi.application.ApplicationActivationListener"/>
     </applicationListeners>
 </idea-plugin>

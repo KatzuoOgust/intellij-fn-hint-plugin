@@ -1,4 +1,4 @@
-package org.untech.rider
+package com.github.katzuoogust.rider
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationActivationListener

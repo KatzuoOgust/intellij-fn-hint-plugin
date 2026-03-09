@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile for building Untech F-Key Hint Plugin
+# Multi-stage Dockerfile for building F-Key Hint Plugin
 # Stage 1: Build the plugin
 FROM gradle:9.4-jdk17 AS builder
 
